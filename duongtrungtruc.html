@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toán 7: Đường Trung Trực Của Đoạn Thẳng - Video Hoạt Hình Tương Tác</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: #0f172a;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+        .video-wrapper {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            padding: 12px;
+        }
+        .stage {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 45%, #fef3c7 100%);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), 0 0 0 4px rgba(255,255,255,0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .bg-grid {
+            background-image: radial-gradient(#bae6fd 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+        }
+        .draw-path {
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: drawLine 1.1s ease forwards;
+        }
+        @keyframes drawLine {
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.75); }
+            70% { transform: scale(1.06); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop-in {
+            animation: popIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            opacity: 0;
+        }
+        .scene {
+            position: absolute;
+            inset: 0;
+            padding: 24px 40px 84px 40px;
+            display: none;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .scene.active {
+            display: flex;
+            opacity: 1;
+        }
+        .progress-track {
+            position: relative;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: height 0.15s ease;
+        }
+        .progress-track:hover { height: 12px; }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #38bdf8, #f59e0b);
+            border-radius: 999px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        .scene-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid #0284c7;
+            pointer-events: none;
+        }
+        .control-btn { transition: all 0.15s ease; }
+        .control-btn:hover { transform: scale(1.08); background: rgba(255,255,255,0.2); }
+        .control-btn:active { transform: scale(0.95); }
+        .quiz-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .quiz-overlay.open { display: flex; }
+        .quiz-option { transition: all 0.15s ease; }
+        .quiz-option:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #0284c7;
+            background: #f0f9ff;
+        }
+        .quiz-option.correct {
+            background: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #166534 !important;
+        }
+        .quiz-option.wrong {
+            background: #fee2e2 !important;
+            border-color: #dc2626 !important;
+            color: #991b1b !important;
+        }
+        @keyframes pulseSignal {
+            0%, 100% { r: 10; opacity: 0.9; }
+            50% { r: 22; opacity: 0.1; }
+        }
+        .signal-ring {
+            animation: pulseSignal 1.8s infinite ease-out;
+        }
+    </style>
+</head>
+<body>
+
+<div class="video-wrapper">
+    <div class="stage bg-grid">
+        <!-- Header -->
+        <header class="relative z-20 flex items-center justify-between px-8 pt-5 pb-2">
+            <div class="flex items-center gap-3">
+                <span class="px-3 py-1 rounded-full bg-indigo-600 text-white font-bold text-xs sm:text-sm tracking-wide shadow">TOÁN HỌC 7</span>
+                <h1 class="text-lg sm:text-2xl font-extrabold text-slate-800 tracking-tight">ĐƯỜNG TRUNG TRỰC CỦA ĐOẠN THẲNG</h1>
+            </div>
+            <span id="sceneBadge" class="px-4 py-1.5 rounded-full bg-white/90 border border-sky-200 text-sky-700 font-bold text-xs sm:text-sm shadow-sm">
+                Cảnh 1 / 4: Định nghĩa
+            </span>
+        </header>
+
+        <!-- Main Scenes -->
+        <main class="relative flex-1 w-full overflow-hidden">
+
+            <!-- CẢNH 1: ĐỊNH NGHĨA -->
+            <section id="scene-0" class="scene active">
+                <div class="grid grid-cols-12 gap-6 h-full items-center pt-2">
+                    <div class="col-span-6 flex items-center justify-center h-full">
+                        <div class="w-full h-full max-h-[420px] bg-white/80 rounded-3xl border-2 border-white shadow-lg flex items-center justify-center p-4">
+                            <svg viewBox="0 0 420 340" class="w-full h-full overflow-visible">
+                                <!-- Đoạn thẳng AB -->
+                                <line id="s1-ab" x1="60" y1="185" x2="360" y2="185" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/>
+                                <!-- Đường trung trực d -->
+                                <line id="s1-d" x1="210" y1="30" x2="210" y2="315" stroke="#ea580c" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 6" class="opacity-0 transition-opacity duration-500"/>
+                                <!-- Ký hiệu góc vuông tại I -->
+                                <rect id="s1-right" x="210" y="161" width="24" height="24" fill="rgba(234,88,12,0.2)" stroke="#ea580c" stroke-width="3" class="opacity-0 transition-opacity duration-500"/>
+                                <!-- Ký hiệu IA = IB -->
+                                <g id="s1-ticks" class="opacity-0 transition-opacity duration-500">
+                                    <line x1="130" y1="173" x2="140" y2="197" stroke="#059669" stroke-width="4.5" stroke-linecap="round"/>
+                                    <line x1="280" y1="173" x2="290" y2="197" stroke="#059669" stroke-width="4.5" stroke-linecap="round"/>
+                                </g>
+                                <!-- Điểm A, I, B -->
+                                <circle cx="60" cy="185" r="8" fill="#0284c7" stroke="#fff" stroke-width="3"/>
+                                <circle cx="360" cy="185" r="8" fill="#0284c7" stroke="#fff" stroke-width="3"/>
+                                <circle id="s1-ptI" cx="210" cy="185" r="8" fill="#ea580c" stroke="#fff" stroke-width="3" class="opacity-0 transition-opacity duration-500"/>
+                                <!-- Nhãn -->
+                                <text x="40" y="192" text-anchor="middle" font-size="24" font-weight="800" fill="#0369a1">A</text>
+                                <text x="382" y="192" text-anchor="middle" font-size="24" font-weight="800" fill="#0369a1">B</text>
+                                <text id="s1-lblI" x="192" y="218" text-anchor="middle" font-size="22" font-weight="800" fill="#c2410c" class="opacity-0 transition-opacity duration-500">I</text>
+                                <text id="s1-lbld" x="232" y="48" font-size="24" font-weight="800" fill="#ea580c" class="opacity-0 transition-opacity duration-500">d</text>
+                                <text id="s1-lblEq" x="210" y="275" text-anchor="middle" font-size="18" font-weight="800" fill="#047857" class="opacity-0 transition-opacity duration-500">IA = IB</text>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="col-span-6 flex flex-col gap-4 justify-center">
+                        <div class="bg-white/95 rounded-3xl p-6 shadow-md border-l-8 border-orange-500 animate-fade-up" style="animation-delay: 0.2s;">
+                            <h2 class="text-xl font-extrabold text-orange-700 mb-2">1. Định nghĩa</h2>
+                            <p class="text-lg text-slate-700 leading-relaxed">
+                                Đường thẳng <strong class="text-orange-600">d</strong> vuông góc với đoạn thẳng <strong>AB</strong> tại <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 font-bold rounded-lg">trung điểm I</span> của nó gọi là <strong>đường trung trực</strong> của đoạn thẳng AB.
+                            </p>
+                        </div>
+                        <div class="bg-white/95 rounded-3xl p-6 shadow-md border-l-8 border-sky-500 animate-fade-up" style="animation-delay: 0.5s;">
+                            <h3 class="text-lg font-extrabold text-sky-700 mb-3">Điều kiện nhận biết nhanh:</h3>
+                            <div class="grid grid-cols-2 gap-3 text-center">
+                                <div class="bg-orange-50 rounded-2xl p-3 border border-orange-200 font-extrabold text-orange-700 text-xl">d ⊥ AB tại I</div>
+                                <div class="bg-emerald-50 rounded-2xl p-3 border border-emerald-200 font-extrabold text-emerald-700 text-xl">IA = IB</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CẢNH 2: TÍNH CHẤT -->
+            <section id="scene-1" class="scene">
+                <div class="grid grid-cols-12 gap-6 h-full items-center pt-2">
+                    <div class="col-span-6 flex flex-col gap-4 justify-center">
+                        <div class="bg-white/95 rounded-3xl p-6 shadow-md border-l-8 border-emerald-500 animate-fade-up" style="animation-delay: 0.2s;">
+                            <h2 class="text-xl font-extrabold text-emerald-700 mb-2">2. Tính chất đường trung trực</h2>
+                            <p class="text-lg text-slate-700 leading-relaxed">
+                                Điểm nằm trên đường trung trực của một đoạn thẳng thì <span class="px-2 py-0.5 bg-sky-100 text-sky-800 font-bold rounded-lg">cách đều hai mút</span> của đoạn thẳng đó.
+                            </p>
+                        </div>
+                        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-3xl p-6 shadow-lg animate-fade-up" style="animation-delay: 0.5s;">
+                            <p class="text-emerald-100 text-sm font-bold uppercase tracking-wider mb-1">Công thức ghi nhớ</p>
+                            <p class="text-2xl font-extrabold text-center py-2 bg-white/15 rounded-2xl">
+                                M ∈ d &nbsp;⇒&nbsp; MA = MB
+                            </p>
+                            <p id="s2-liveDist" class="text-center text-emerald-100 font-semibold mt-3 text-base">
+                                Khi điểm M di chuyển trên d: MA = MB = 5.0 cm
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-span-6 flex items-center justify-center h-full">
+                        <div class="w-full h-full max-h-[420px] bg-white/80 rounded-3xl border-2 border-white shadow-lg flex items-center justify-center p-4">
+                            <svg viewBox="0 0 420 340" class="w-full h-full overflow-visible">
+                                <line x1="60" y1="260" x2="360" y2="260" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+                                <line x1="210" y1="20" x2="210" y2="305" stroke="#ea580c" stroke-width="4" stroke-dasharray="8 6"/>
+                                <rect x="210" y="242" width="18" height="18" fill="rgba(234,88,12,0.2)" stroke="#ea580c" stroke-width="2.5"/>
+                                <!-- Hai đoạn nối MA và MB tự động chuyển động -->
+                                <line id="s2-ma" x1="210" y1="90" x2="60" y2="260" stroke="#059669" stroke-width="5" stroke-linecap="round"/>
+                                <line id="s2-mb" x1="210" y1="90" x2="360" y2="260" stroke="#059669" stroke-width="5" stroke-linecap="round"/>
+                                <!-- Điểm -->
+                                <circle cx="60" cy="260" r="8" fill="#0284c7" stroke="#fff" stroke-width="2.5"/>
+                                <circle cx="360" cy="260" r="8" fill="#0284c7" stroke="#fff" stroke-width="2.5"/>
+                                <circle cx="210" cy="260" r="6" fill="#ea580c" stroke="#fff" stroke-width="2"/>
+                                <circle id="s2-ptM" cx="210" cy="90" r="10" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
+                                <!-- Nhãn -->
+                                <text x="42" y="268" font-size="22" font-weight="800" fill="#0369a1">A</text>
+                                <text x="372" y="268" font-size="22" font-weight="800" fill="#0369a1">B</text>
+                                <text x="192" y="286" font-size="18" font-weight="800" fill="#c2410c">I</text>
+                                <text x="224" y="34" font-size="22" font-weight="800" fill="#ea580c">d</text>
+                                <text id="s2-lblM" x="230" y="96" font-size="22" font-weight="800" fill="#b45309">M</text>
+                                <text id="s2-valMA" x="108" y="168" font-size="16" font-weight="800" fill="#047857">5.0</text>
+                                <text id="s2-valMB" x="292" y="168" font-size="16" font-weight="800" fill="#047857">5.0</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CẢNH 3: DẤU HIỆU NHẬN BIẾT -->
+            <section id="scene-2" class="scene">
+                <div class="flex flex-col items-center justify-center h-full pt-2 gap-6">
+                    <div class="text-center animate-fade-up" style="animation-delay: 0.1s;">
+                        <h2 class="text-3xl font-extrabold text-slate-800">3. Dấu hiệu nhận biết điểm thuộc <span class="text-orange-600">đường trung trực</span></h2>
+                        <p class="text-lg text-slate-600 mt-1">Điểm <strong>cách đều hai mút</strong> của đoạn thẳng thì nằm trên đường trung trực của đoạn thẳng đó.</p>
+                    </div>
+                    <div class="grid grid-cols-12 gap-6 w-full max-w-4xl items-center">
+                        <div class="col-span-6 bg-white/95 rounded-3xl p-6 shadow-xl border-2 border-sky-200 text-center animate-pop-in" style="animation-delay: 0.3s;">
+                            <svg viewBox="0 0 320 210" class="w-full h-44 mx-auto">
+                                <line x1="40" y1="175" x2="280" y2="175" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+                                <line x1="160" y1="20" x2="160" y2="195" stroke="#ea580c" stroke-width="4" stroke-dasharray="7 5"/>
+                                <line x1="160" y1="55" x2="40" y2="175" stroke="#059669" stroke-width="4"/>
+                                <line x1="160" y1="55" x2="280" y2="175" stroke="#059669" stroke-width="4"/>
+                                <!-- Gạch bằng nhau -->
+                                <line x1="92" y1="108" x2="108" y2="122" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                                <line x1="212" y1="122" x2="228" y2="108" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                                <circle cx="40" cy="175" r="7" fill="#0284c7"/>
+                                <circle cx="280" cy="175" r="7" fill="#0284c7"/>
+                                <circle cx="160" cy="55" r="8" fill="#f59e0b"/>
+                                <text x="24" y="182" font-size="20" font-weight="800" fill="#0369a1">A</text>
+                                <text x="292" y="182" font-size="20" font-weight="800" fill="#0369a1">B</text>
+                                <text x="176" y="58" font-size="20" font-weight="800" fill="#b45309">M</text>
+                                <text x="174" y="28" font-size="18" font-weight="800" fill="#ea580c">d</text>
+                            </svg>
+                        </div>
+                        <div class="col-span-6 flex flex-col gap-4 animate-pop-in" style="animation-delay: 0.6s;">
+                            <div class="bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-3xl p-6 shadow-lg text-center">
+                                <p class="text-amber-100 text-sm font-bold uppercase tracking-wide mb-2">Điều kiện đủ</p>
+                                <p class="text-3xl font-extrabold bg-white/20 py-3 rounded-2xl">MA = MB</p>
+                                <div class="text-2xl my-2">⇓</div>
+                                <p class="text-xl font-extrabold">M thuộc đường trung trực d của AB</p>
+                            </div>
+                            <div class="bg-white/90 rounded-2xl p-4 shadow border border-slate-200 text-slate-700 text-sm font-semibold text-center">
+                                💡 Mẹo chứng minh: Tìm <strong>2 điểm phân biệt</strong> cùng cách đều A và B để suy ra đường thẳng nối chúng là đường trung trực của AB.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CẢNH 4: BÀI TẬP VẬN DỤNG THỰC TẾ -->
+            <section id="scene-3" class="scene">
+                <div class="grid grid-cols-12 gap-6 h-full items-center pt-1">
+                    <div class="col-span-7 flex flex-col gap-3 justify-center">
+                        <div class="bg-slate-800 text-white rounded-2xl px-5 py-3 shadow flex items-center justify-between">
+                            <span class="font-extrabold text-amber-300 text-lg">BÀI TẬP THỰC TẾ</span>
+                            <span class="text-sm font-semibold">Hai trạm phát sóng A, B cách nhau 8 km</span>
+                        </div>
+                        <div class="bg-white/95 rounded-2xl p-4 shadow border-l-8 border-sky-500 text-slate-700 text-base leading-relaxed">
+                            Đặt trạm thu tín hiệu <strong>M</strong> trên đường thẳng <strong>d</strong> vuông góc với <strong>AB</strong> tại trung điểm <strong>I</strong>. Biết <strong>AB = 8 km</strong> và <strong>MA = 5 km</strong>.
+                        </div>
+
+                        <!-- Câu a -->
+                        <div class="bg-white/95 rounded-2xl p-3.5 shadow border-l-8 border-orange-500">
+                            <p class="font-bold text-slate-800 mb-2">a) Độ dài đoạn thẳng <span class="text-orange-600">IA</span> là bao nhiêu km?</p>
+                            <div class="flex flex-wrap gap-2" id="s4-btns-a">
+                                <button onclick="checkApp('a', 2, this)" class="quiz-option px-4 py-1.5 rounded-xl border-2 border-slate-200 font-bold bg-white">2 km</button>
+                                <button onclick="checkApp('a', 4, this)" class="quiz-option px-4 py-1.5 rounded-xl border-2 border-slate-200 font-bold bg-white">4 km</button>
+                                <button onclick="checkApp('a', 5, this)" class="quiz-option px-4 py-1.5 rounded-xl border-2 border-slate-200 font-bold bg-white">5 km</button>
+                                <button onclick="checkApp('a', 8, this)" class="quiz-option px-4 py-1.5 rounded-xl border-2 border-slate-200 font-bold bg-white">8 km</button>
+                            </div>
+                        </div>
+
+                        <!-- Câu b -->
+                        <div class="bg-white/95 rounded-2xl p-3.5 shadow border-l-8 border-emerald-500">
+                            <p class="font-bold text-slate-800 mb-2">b) Trạm M cách trạm B một khoảng <span class="text-emerald-600">MB</span> bằng bao nhiêu km?</p>
+                            <div class="flex flex-wrap gap-2" id="s4-btns-b">
+                                <button onclick="checkApp('b', 3, this)" class="quiz-option px-4 py-1.5 rounded-xl border-2 border-slate-200 font-bold bg-white">3 km</button>
+                                <button onclick="checkApp('b', 4, this)" class="quiz-option px-4 py-1.5 rounded-xl border-2 border-slate-200 font-bold bg-white">4 km</button>
+                                <button onclick="checkApp('b', 5, this)" class="quiz-option px-4 py-1.5 rounded-xl border-2 border-slate-200 font-bold bg-white">5 km</button>
+                                <button onclick="checkApp('b', 10, this)" class="quiz-option px-4 py-1.5 rounded-xl border-2 border-slate-200 font-bold bg-white">10 km</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-span-5 flex flex-col items-center justify-center">
+                        <div class="w-full bg-white/90 rounded-3xl border-2 border-white shadow-lg p-4 flex flex-col items-center">
+                            <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-bold text-xs mb-2">Mô phỏng trạm phát sóng</span>
+                            <svg viewBox="0 0 340 260" class="w-full h-56 overflow-visible">
+                                <!-- Sóng phát -->
+                                <circle cx="55" cy="205" r="16" fill="none" stroke="#38bdf8" stroke-width="2" class="signal-ring"/>
+                                <circle cx="285" cy="205" r="16" fill="none" stroke="#38bdf8" stroke-width="2" class="signal-ring"/>
+                                <!-- Đoạn AB = 8 km -->
+                                <line x1="55" y1="205" x2="285" y2="205" stroke="#0284c7" stroke-width="5"/>
+                                <line x1="170" y1="25" x2="170" y2="230" stroke="#ea580c" stroke-width="3.5" stroke-dasharray="6 5"/>
+                                <!-- MA và MB -->
+                                <line x1="170" y1="65" x2="55" y2="205" stroke="#059669" stroke-width="4"/>
+                                <line x1="170" y1="65" x2="285" y2="205" stroke="#059669" stroke-width="4"/>
+                                <!-- Trạm -->
+                                <circle cx="55" cy="205" r="10" fill="#0284c7" stroke="#fff" stroke-width="2.5"/>
+                                <circle cx="285" cy="205" r="10" fill="#0284c7" stroke="#fff" stroke-width="2.5"/>
+                                <circle cx="170" cy="205" r="6" fill="#ea580c"/>
+                                <circle cx="170" cy="65" r="10" fill="#f59e0b" stroke="#fff" stroke-width="2.5"/>
+                                <!-- Nhãn -->
+                                <text x="55" y="236" text-anchor="middle" font-size="16" font-weight="800" fill="#0369a1">Trạm A</text>
+                                <text x="285" y="236" text-anchor="middle" font-size="16" font-weight="800" fill="#0369a1">Trạm B</text>
+                                <text x="170" y="226" text-anchor="middle" font-size="15" font-weight="800" fill="#ea580c">I</text>
+                                <text x="170" y="45" text-anchor="middle" font-size="16" font-weight="800" fill="#b45309">Trạm thu M</text>
+                                <text id="s4-lblIA" x="112" y="196" text-anchor="middle" font-size="14" font-weight="800" fill="#c2410c">IA = ?</text>
+                                <text x="95" y="128" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">5 km</text>
+                                <text id="s4-lblMB" x="245" y="128" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">MB = ?</text>
+                            </svg>
+                            <div id="s4-fb" class="text-sm font-bold text-slate-600 text-center min-h-[20px] mt-1">
+                                Chọn đáp án ở câu a và b để kiểm tra!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUIZ OVERLAY -->
+            <div id="quizOverlay" class="quiz-overlay">
+                <div class="bg-white rounded-3xl shadow-2xl border-4 border-sky-200 max-w-2xl w-full p-7 animate-pop-in">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 font-extrabold text-sm uppercase">⚡ Câu hỏi tương tác nhanh</span>
+                        <button onclick="closeQuiz()" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+                    </div>
+                    <h3 id="quizQuestion" class="text-2xl font-extrabold text-slate-800 mb-5"></h3>
+                    <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-5"></div>
+                    <div id="quizFeedback" class="hidden rounded-2xl p-4 mb-4 font-semibold text-base"></div>
+                    <div class="flex items-center justify-between">
+                        <button onclick="closeQuiz()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Xem lại cảnh này</button>
+                        <button onclick="nextFromQuiz()" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold shadow-lg">Tiếp tục cảnh sau →</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Control Bar -->
+        <footer class="relative z-30 bg-slate-900/90 backdrop-blur-md text-white px-6 py-3 flex flex-col gap-2">
+            <div class="progress-track" id="progressTrack">
+                <div class="progress-fill" id="progressFill"></div>
+                <span class="scene-dot" style="left: 0%;"></span>
+                <span class="scene-dot" style="left: 25%;"></span>
+                <span class="scene-dot" style="left: 50%;"></span>
+                <span class="scene-dot" style="left: 75%;"></span>
+            </div>
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="btnPrev" class="control-btn p-2 rounded-full" title="Cảnh trước">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                    </button>
+                    <button id="btnPlayPause" class="control-btn bg-sky-500 hover:bg-sky-400 text-white p-2.5 rounded-full shadow-lg" title="Phát / Tạm dừng">
+                        <svg id="iconPlay" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <svg id="iconPause" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    </button>
+                    <button id="btnNext" class="control-btn p-2 rounded-full" title="Cảnh tiếp">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                    </button>
+                    <span id="timeDisplay" class="text-xs sm:text-sm font-mono text-slate-300 ml-1">00:00 / 00:48</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1.5 text-xs font-semibold">
+                    <button onclick="jumpToScene(0)" class="scene-tab px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25">1. Định nghĩa</button>
+                    <button onclick="jumpToScene(1)" class="scene-tab px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/25">2. Tính chất</button>
+                    <button onclick="jumpToScene(2)" class="scene-tab px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/25">3. Nhận biết</button>
+                    <button onclick="jumpToScene(3)" class="scene-tab px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/25">4. Thực tế</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btnQuickQuiz" onclick="openSceneQuiz(currentScene)" class="control-btn px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-900 text-xs sm:text-sm font-extrabold flex items-center gap-1 shadow">
+                        <span>⚡</span><span class="hidden sm:inline">Câu hỏi nhanh</span>
+                    </button>
+                    <button id="btnSfx" class="control-btn px-3 py-1.5 rounded-full bg-white/10 text-xs sm:text-sm font-semibold">
+                        <span id="sfxIcon">🔔</span>
+                    </button>
+                    <button id="btnVoice" class="control-btn px-3 py-1.5 rounded-full bg-white/10 text-xs sm:text-sm font-semibold flex items-center gap-1">
+                        <span id="voiceIcon">🗣️</span><span class="hidden sm:inline">Thuyết minh</span>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<script>
+    const SCENES = [
+        {
+            name: "Cảnh 1 / 4: Định nghĩa",
+            duration: 12000,
+            script: "Cảnh 1: Đường thẳng d vuông góc với đoạn thẳng AB tại trung điểm I của nó được gọi là đường trung trực của đoạn thẳng AB. Khi đó d vuông góc AB tại I và IA bằng IB."
+        },
+        {
+            name: "Cảnh 2 / 4: Tính chất",
+            duration: 12000,
+            script: "Cảnh 2: Tính chất đường trung trực. Một điểm M nằm trên đường trung trực d của đoạn thẳng AB thì cách đều hai mút A và B, tức là MA bằng MB."
+        },
+        {
+            name: "Cảnh 3 / 4: Dấu hiệu nhận biết",
+            duration: 12000,
+            script: "Cảnh 3: Dấu hiệu nhận biết. Nếu một điểm M cách đều hai mút A và B, tức là MA bằng MB, thì điểm M nằm trên đường trung trực d của đoạn thẳng AB."
+        },
+        {
+            name: "Cảnh 4 / 4: Bài tập thực tế",
+            duration: 12000,
+            script: "Cảnh 4: Bài tập vận dụng thực tế. Hai trạm phát sóng A và B cách nhau 8 ki-lô-mét. Em hãy chọn đáp án đúng để tính độ dài IA và khoảng cách MB nhé."
+        }
+    ];
+
+    const SCENE_QUIZZES = [
+        {
+            question: "Đường trung trực của đoạn thẳng AB cần thỏa mãn điều kiện nào?",
+            options: [
+                { label: "Chỉ cần đi qua trung điểm I", correct: false },
+                { label: "Chỉ cần vuông góc với AB", correct: false },
+                { label: "Vuông góc với AB tại trung điểm I", correct: true },
+                { label: "Song song với AB", correct: false }
+            ],
+            explain: "Chính xác! Đường trung trực phải vừa vuông góc với AB vừa đi qua trung điểm I của AB."
+        },
+        {
+            question: "Nếu điểm M nằm trên đường trung trực của đoạn thẳng AB và MA = 7 cm thì MB bằng bao nhiêu?",
+            options: [
+                { label: "3,5 cm", correct: false },
+                { label: "7 cm", correct: true },
+                { label: "14 cm", correct: false },
+                { label: "Không xác định được", correct: false }
+            ],
+            explain: "Đúng rồi! M nằm trên đường trung trực của AB nên MA = MB = 7 cm."
+        },
+        {
+            question: "Cho hai điểm A, B phân biệt. Nếu có điểm N thỏa mãn NA = NB thì kết luận nào đúng?",
+            options: [
+                { label: "N là trung điểm của AB", correct: false },
+                { label: "N nằm trên đường trung trực của AB", correct: true },
+                { label: "N trùng với A", correct: false },
+                { label: "NA vuông góc NB", correct: false }
+            ],
+            explain: "Tuyệt vời! Điểm cách đều hai mút A, B luôn thuộc đường trung trực của đoạn thẳng AB."
+        }
+    ];
+
+    const TOTAL_DURATION = SCENES.reduce((a, s) => a + s.duration, 0);
+    let currentScene = 0;
+    let isPlaying = true;
+    let sfxEnabled = true;
+    let voiceEnabled = false;
+    let sceneElapsed = 0;
+    let lastTime = null;
+    let audioCtx = null;
+    let quizShown = [false, false, false, false];
+
+    function playChime(freq = 587.33, dur = 0.16) {
+        if (!sfxEnabled) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+    }
+
+    function speakScene(idx) {
+        if (!voiceEnabled || !('speechSynthesis' in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(SCENES[idx].script);
+            u.lang = 'vi-VN';
+            window.speechSynthesis.speak(u);
+        } catch (e) {}
+    }
+
+    function formatTime(ms) {
+        const s = Math.floor(ms / 1000);
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function updateSubAnimations(idx, t) {
+        if (idx === 0) {
+            document.getElementById('s1-ptI').style.opacity = t > 900 ? 1 : 0;
+            document.getElementById('s1-lblI').style.opacity = t > 900 ? 1 : 0;
+            document.getElementById('s1-d').style.opacity = t > 1800 ? 1 : 0;
+            document.getElementById('s1-lbld').style.opacity = t > 1800 ? 1 : 0;
+            document.getElementById('s1-right').style.opacity = t > 2800 ? 1 : 0;
+            document.getElementById('s1-ticks').style.opacity = t > 3800 ? 1 : 0;
+            document.getElementById('s1-lblEq').style.opacity = t > 3800 ? 1 : 0;
+        } else if (idx === 1) {
+            const my = 115 + Math.sin(t / 1100) * 65;
+            const dist = (Math.hypot(210 - 60, my - 260) / 36).toFixed(1);
+            document.getElementById('s2-ptM').setAttribute('cy', my);
+            document.getElementById('s2-lblM').setAttribute('y', my + 6);
+            document.getElementById('s2-ma').setAttribute('y1', my);
+            document.getElementById('s2-mb').setAttribute('y1', my);
+            document.getElementById('s2-valMA').textContent = dist;
+            document.getElementById('s2-valMB').textContent = dist;
+            document.getElementById('s2-valMA').setAttribute('y', (my + 260) / 2 - 10);
+            document.getElementById('s2-valMB').setAttribute('y', (my + 260) / 2 - 10);
+            document.getElementById('s2-liveDist').textContent = `Khi điểm M di chuyển trên d: MA = MB = ${dist} cm`;
+        }
+    }
+
+    function checkApp(part, val, btn) {
+        const ok = (part === 'a' && val === 4) || (part === 'b' && val === 5);
+        const wrap = document.getElementById(part === 'a' ? 's4-btns-a' : 's4-btns-b');
+        wrap.querySelectorAll('button').forEach(b => b.classList.remove('correct', 'wrong'));
+        const fb = document.getElementById('s4-fb');
+        if (ok) {
+            btn.classList.add('correct');
+            playChime(783.99, 0.22);
+            setTimeout(() => playChime(1046.5, 0.22), 130);
+            if (part === 'a') {
+                document.getElementById('s4-lblIA').textContent = "IA = 4 km";
+                fb.innerHTML = '<span class="text-emerald-700">🎉 Đúng rồi! IA = AB : 2 = 8 : 2 = 4 km.</span>';
+            } else {
+                document.getElementById('s4-lblMB').textContent = "MB = 5 km";
+                fb.innerHTML = '<span class="text-emerald-700">🎉 Chính xác! Vì M ∈ d nên MB = MA = 5 km.</span>';
+            }
+        } else {
+            btn.classList.add('wrong');
+            playChime(246.94, 0.22);
+            fb.innerHTML = '<span class="text-rose-600">Chưa đúng, em thử tính lại nhé!</span>';
+        }
+    }
+
+    function openSceneQuiz(idx) {
+        if (idx >= SCENE_QUIZZES.length) return;
+        isPlaying = false;
+        updatePlayIcon();
+        const q = SCENE_QUIZZES[idx];
+        document.getElementById('quizQuestion').textContent = q.question;
+        const wrap = document.getElementById('quizOptions');
+        wrap.innerHTML = '';
+        const fb = document.getElementById('quizFeedback');
+        fb.classList.add('hidden');
+        q.options.forEach(opt => {
+            const b = document.createElement('button');
+            b.className = 'quiz-option text-left px-5 py-3.5 rounded-2xl border-2 border-slate-200 bg-white font-bold text-lg text-slate-800';
+            b.textContent = opt.label;
+            b.onclick = () => {
+                wrap.querySelectorAll('button').forEach(x => x.classList.remove('correct', 'wrong'));
+                if (opt.correct) {
+                    b.classList.add('correct');
+                    playChime(783.99, 0.22);
+                    setTimeout(() => playChime(1046.5, 0.22), 130);
+                    fb.className = 'rounded-2xl p-4 mb-4 font-semibold text-base bg-emerald-50 text-emerald-800 border border-emerald-200';
+                    fb.textContent = '🎉 ' + q.explain;
+                } else {
+                    b.classList.add('wrong');
+                    playChime(246.94, 0.22);
+                    fb.className = 'rounded-2xl p-4 mb-4 font-semibold text-base bg-rose-50 text-rose-800 border border-rose-200';
+                    fb.textContent = 'Chưa chính xác! Em hãy thử chọn lại nhé.';
+                }
+            };
+            wrap.appendChild(b);
+        });
+        document.getElementById('quizOverlay').classList.add('open');
+    }
+
+    function closeQuiz() { document.getElementById('quizOverlay').classList.remove('open'); }
+    function nextFromQuiz() {
+        closeQuiz();
+        if (currentScene < SCENES.length - 1) {
+            showScene(currentScene + 1);
+            isPlaying = true;
+            updatePlayIcon();
+        }
+    }
+
+    function showScene(idx) {
+        currentScene = idx;
+        sceneElapsed = 0;
+        closeQuiz();
+        document.querySelectorAll('.scene').forEach((el, i) => el.classList.toggle('active', i === idx));
+        document.querySelectorAll('.scene-tab').forEach((btn, i) => {
+            btn.className = i === idx
+                ? 'scene-tab px-2.5 py-1 rounded-full bg-sky-500 text-white'
+                : 'scene-tab px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/25';
+        });
+        document.getElementById('sceneBadge').textContent = SCENES[idx].name;
+        document.getElementById('btnQuickQuiz').classList.toggle('hidden', idx >= SCENE_QUIZZES.length);
+        playChime(idx % 2 === 0 ? 587.33 : 659.25, 0.18);
+        speakScene(idx);
+        updateSubAnimations(idx, 0);
+        if (idx === 0) {
+            const ab = document.getElementById('s1-ab');
+            ab.classList.remove('draw-path');
+            void ab.offsetWidth;
+            ab.classList.add('draw-path');
+        }
+    }
+
+    function jumpToScene(idx) { showScene(Math.max(0, Math.min(SCENES.length - 1, idx))); }
+    function updatePlayIcon() {
+        document.getElementById('iconPlay').classList.toggle('hidden', isPlaying);
+        document.getElementById('iconPause').classList.toggle('hidden', !isPlaying);
+    }
+
+    function tick(now) {
+        if (lastTime === null) lastTime = now;
+        const delta = now - lastTime;
+        lastTime = now;
+        if (isPlaying) {
+            sceneElapsed += delta;
+            if (sceneElapsed >= SCENES[currentScene].duration) {
+                if (currentScene < SCENES.length - 1) {
+                    if (!quizShown[currentScene]) {
+                        quizShown[currentScene] = true;
+                        sceneElapsed = SCENES[currentScene].duration;
+                        openSceneQuiz(currentScene);
+                    } else {
+                        showScene(currentScene + 1);
+                    }
+                } else {
+                    sceneElapsed = SCENES[currentScene].duration;
+                    isPlaying = false;
+                    updatePlayIcon();
+                }
+            }
+            updateSubAnimations(currentScene, sceneElapsed);
+        }
+        const past = SCENES.slice(0, currentScene).reduce((a, s) => a + s.duration, 0);
+        const total = past + Math.min(sceneElapsed, SCENES[currentScene].duration);
+        document.getElementById('progressFill').style.width = `${(total / TOTAL_DURATION) * 100}%`;
+        document.getElementById('timeDisplay').textContent = `${formatTime(total)} / ${formatTime(TOTAL_DURATION)}`;
+        requestAnimationFrame(tick);
+    }
+
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+        if (!isPlaying && currentScene === SCENES.length - 1 && sceneElapsed >= SCENES[currentScene].duration) showScene(0);
+        isPlaying = !isPlaying;
+        updatePlayIcon();
+    });
+    document.getElementById('btnPrev').addEventListener('click', () => jumpToScene(currentScene - 1));
+    document.getElementById('btnNext').addEventListener('click', () => jumpToScene(currentScene + 1));
+    document.getElementById('progressTrack').addEventListener('click', (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const target = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * TOTAL_DURATION;
+        let acc = 0;
+        for (let i = 0; i < SCENES.length; i++) {
+            if (target <= acc + SCENES[i].duration) {
+                showScene(i);
+                sceneElapsed = target - acc;
+                break;
+            }
+            acc += SCENES[i].duration;
+        }
+    });
+    document.getElementById('btnSfx').addEventListener('click', () => {
+        sfxEnabled = !sfxEnabled;
+        document.getElementById('sfxIcon').textContent = sfxEnabled ? '🔔' : '🔕';
+    });
+    document.getElementById('btnVoice').addEventListener('click', () => {
+        voiceEnabled = !voiceEnabled;
+        document.getElementById('voiceIcon').textContent = voiceEnabled ? '🔊' : '🗣️';
+        if (voiceEnabled) speakScene(currentScene);
+        else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    window.onload = () => {
+        showScene(0);
+        requestAnimationFrame(tick);
+    };
+</script>
+</body>
+</html>

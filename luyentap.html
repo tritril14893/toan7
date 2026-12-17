@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toán 7 KNTT: Luyện Tập Chung - Tam Giác Cân &amp; Đường Trung Trực</title>
+    <style>
+        /* Reset & Base Styles (100% Offline, không phụ thuộc CDN) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --secondary: #7c3aed;
+            --accent: #f59e0b;
+            --accent-dark: #d97706;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --card-bg: rgba(255, 255, 255, 0.94);
+            --radius-xl: 22px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-lg: 0 18px 36px -12px rgba(15, 23, 42, 0.22);
+            --shadow-md: 0 8px 20px -6px rgba(15, 23, 42, 0.14);
+        }
+
+        body {
+            font-family: "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+            background: #0f172a;
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Khung bao ngoài căn giữa màn hình */
+        .video-wrapper {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            padding: 12px;
+        }
+
+        /* Sân khấu chuẩn tỉ lệ 16:9 widescreen */
+        .stage {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 48%, #fef3c7 100%);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), 0 0 0 4px rgba(255, 255, 255, 0.22);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Nền chấm bi hình học pastel */
+        .stage::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(14, 165, 233, 0.18) 1.6px, transparent 1.6px);
+            background-size: 28px 28px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Header */
+        .stage-header {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 32px 8px 32px;
+            gap: 12px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #0284c7, #7c3aed);
+            color: #fff;
+            font-weight: 800;
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.35);
+            white-space: nowrap;
+        }
+
+        .main-title {
+            font-size: clamp(16px, 1.8vw, 23px);
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.3px;
+        }
+
+        .scene-badge {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #bae6fd;
+            color: #0369a1;
+            font-weight: 700;
+            font-size: clamp(12px, 1.1vw, 14px);
+            padding: 6px 16px;
+            border-radius: 999px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            white-space: nowrap;
+        }
+
+        /* Khu vực nội dung các cảnh */
+        .stage-main {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+            z-index: 5;
+        }
+
+        .scene {
+            position: absolute;
+            inset: 0;
+            padding: 10px 32px 18px 32px;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .scene.active {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 22px;
+            align-items: center;
+            opacity: 1;
+        }
+
+        /* Thẻ nội dung trắng bo tròn */
+        .content-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: 100%;
+            justify-content: center;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-xl);
+            padding: 16px 20px;
+            box-shadow: var(--shadow-md);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+        }
+
+        .card-problem {
+            border-left: 8px solid var(--primary);
+        }
+
+        .card-problem.purple {
+            border-left-color: var(--secondary);
+        }
+
+        .card-problem.orange {
+            border-left-color: var(--accent);
+        }
+
+        .card-problem.green {
+            border-left-color: var(--success);
+        }
+
+        .tag-label {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+
+        .tag-blue { background: #e0f2fe; color: #0369a1; }
+        .tag-purple { background: #ede9fe; color: #6d28d9; }
+        .tag-orange { background: #fef3c7; color: #b45309; }
+        .tag-green { background: #dcfce7; color: #15803d; }
+
+        .problem-text {
+            font-size: clamp(14px, 1.35vw, 18px);
+            line-height: 1.5;
+            color: #1e293b;
+            font-weight: 600;
+        }
+
+        .steps-card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: var(--radius-xl);
+            padding: 14px 20px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .steps-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .step-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 9px 13px;
+            font-size: clamp(13.5px, 1.25vw, 16.5px);
+            line-height: 1.48;
+            color: #0f172a;
+            opacity: 0.16;
+            transform: translateY(8px);
+            transition: opacity 0.45s ease, transform 0.45s ease, background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .step-item.shown {
+            opacity: 1;
+            transform: translateY(0);
+            background: #ffffff;
+            border-color: #cbd5e1;
+        }
+
+        .step-item.highlight {
+            background: #f0f9ff;
+            border-color: #38bdf8;
+        }
+
+        .ans-pill {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 800;
+            padding: 1px 8px;
+            border-radius: 6px;
+            border: 1px solid #86efac;
+        }
+
+        /* Phân số toán học gọn đẹp */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            line-height: 1.1;
+            margin: 0 3px;
+            font-weight: 700;
+        }
+
+        .frac > span:first-child {
+            border-bottom: 2px solid currentColor;
+            padding: 0 4px 2px 4px;
+        }
+
+        .frac > span:last-child {
+            padding-top: 2px;
+        }
+
+        /* Kí hiệu góc mũ trên chuẩn SGK Việt Nam (^) căn giữa trên chữ cái */
+        .angle {
+            position: relative;
+            display: inline-block;
+            line-height: 1.05;
+            padding-top: 0.38em;
+            font-weight: 700;
+            vertical-align: baseline;
+            margin: 0 1px;
+        }
+
+        .angle::before {
+            content: "";
+            position: absolute;
+            top: 0.02em;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 85%;
+            min-width: 0.72em;
+            height: 0.36em;
+            background-color: currentColor;
+            -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M2 10 L12 2 L22 10' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M2 10 L12 2 L22 10' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+        }
+
+        /* Cột hình vẽ SVG */
+        .visual-col {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .svg-card {
+            width: 100%;
+            height: 100%;
+            max-height: 495px;
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 26px;
+            border: 3px solid #ffffff;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            position: relative;
+        }
+
+        .svg-caption {
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            background: #f1f5f9;
+            padding: 5px 14px;
+            border-radius: 999px;
+        }
+
+        .svg-stage {
+            width: 100%;
+            height: 100%;
+            max-height: 420px;
+            overflow: visible;
+        }
+
+        /* Hiệu ứng vẽ đường SVG */
+        .draw-line {
+            stroke-dasharray: 800;
+            stroke-dashoffset: 800;
+            animation: drawAnim 1s ease forwards;
+        }
+
+        @keyframes drawAnim {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* Overlay câu hỏi tương tác */
+        .quiz-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(6px);
+            z-index: 40;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .quiz-overlay.open {
+            display: flex;
+        }
+
+        .quiz-modal {
+            background: #ffffff;
+            border-radius: 26px;
+            border: 4px solid #bae6fd;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 720px;
+            padding: 26px 30px;
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.84); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .quiz-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .quiz-badge {
+            background: #fef3c7;
+            color: #b45309;
+            font-weight: 800;
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .quiz-close {
+            border: none;
+            background: #f1f5f9;
+            color: #475569;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .quiz-close:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .quiz-question {
+            font-size: clamp(18px, 1.8vw, 23px);
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.4;
+            margin-bottom: 18px;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .quiz-opt {
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            color: #1e293b;
+            border-radius: 16px;
+            padding: 13px 16px;
+            font-size: clamp(15px, 1.3vw, 18px);
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .quiz-opt:hover {
+            transform: translateY(-2px);
+            border-color: #0284c7;
+            background: #f0f9ff;
+        }
+
+        .quiz-opt.correct {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #166534;
+        }
+
+        .quiz-opt.wrong {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+
+        .quiz-feedback {
+            display: none;
+            border-radius: 14px;
+            padding: 12px 16px;
+            font-size: 15.5px;
+            font-weight: 600;
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+
+        .quiz-feedback.ok {
+            display: block;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 2px solid #6ee7b7;
+        }
+
+        .quiz-feedback.err {
+            display: block;
+            background: #fef2f2;
+            color: #991b1b;
+            border: 2px solid #fca5a5;
+        }
+
+        .quiz-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .btn-secondary {
+            border: none;
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover { background: #e2e8f0; }
+
+        .btn-primary {
+            border: none;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 15px;
+            padding: 11px 22px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.08);
+        }
+
+        /* Thanh điều khiển video ở dưới cùng */
+        .control-bar {
+            position: relative;
+            z-index: 30;
+            background: rgba(15, 23, 42, 0.92);
+            color: #fff;
+            padding: 10px 24px 12px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .progress-track {
+            position: relative;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.24);
+            border-radius: 999px;
+            cursor: pointer;
+            transition: height 0.15s ease;
+        }
+
+        .progress-track:hover { height: 12px; }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #a78bfa, #f59e0b);
+            border-radius: 999px;
+            transition: width 0.08s linear;
+        }
+
+        .scene-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid #0284c7;
+            pointer-events: none;
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: nowrap;
+        }
+
+        .ctrl-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            border: none;
+            background: transparent;
+            color: #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.15s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: scale(1.06);
+        }
+
+        .play-btn {
+            background: #0ea5e9;
+            width: 42px;
+            height: 42px;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.45);
+        }
+
+        .play-btn:hover {
+            background: #38bdf8;
+        }
+
+        .time-display {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-left: 4px;
+            white-space: nowrap;
+        }
+
+        .scene-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .scene-tab {
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+
+        .scene-tab:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .scene-tab.active {
+            background: #38bdf8;
+            color: #0f172a;
+        }
+
+        .pill-btn {
+            border: none;
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.15s, filter 0.15s;
+            white-space: nowrap;
+        }
+
+        .pill-btn:hover { transform: scale(1.04); filter: brightness(1.08); }
+
+        .btn-quiz-trigger {
+            background: #f59e0b;
+            color: #0f172a;
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+        }
+
+        .btn-toggle {
+            background: rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+        }
+
+        .btn-toggle.off {
+            background: rgba(255, 255, 255, 0.06);
+            color: #94a3b8;
+        }
+
+        /* Responsive cho màn hình nhỏ hơn */
+        @media (max-width: 900px) {
+            .scene-tabs { display: none; }
+            .stage-header { padding: 12px 18px 4px 18px; }
+            .scene { padding: 8px 18px 12px 18px; gap: 12px; }
+            .pill-label { display: none; }
+            .quiz-options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="video-wrapper">
+    <div class="stage">
+        <!-- HEADER -->
+        <header class="stage-header">
+            <div class="brand-group">
+                <span class="brand-badge">TOÁN 7 KNTT</span>
+                <h1 class="main-title">Luyện tập chung: Tam giác cân &amp; Đường trung trực</h1>
+            </div>
+            <span id="sceneBadge" class="scene-badge">Cảnh 1 / 4: Bài 1 — Tính góc tam giác cân</span>
+        </header>
+
+        <!-- MAIN SCENES -->
+        <main class="stage-main">
+
+            <!-- CẢNH 1: BÀI 1 - TÍNH GÓC Ở ĐÁY VÀ GÓC Ở ĐỈNH TAM GIÁC CÂN -->
+            <section id="scene-0" class="scene active">
+                <div class="content-col">
+                    <div class="card card-problem">
+                        <span class="tag-label tag-blue">Bài 1 • Tính số đo góc</span>
+                        <p class="problem-text">
+                            Cho <strong>ΔABC</strong> cân tại <strong>A</strong>.<br>
+                            <strong>(1)</strong> Nếu <span class="angle">A</span> = 60°, tính <span class="angle">B</span> và <span class="angle">C</span>.<br>
+                            <strong>(2)</strong> Nếu <span class="angle">B</span> = 40°, tính <span class="angle">A</span>.
+                        </p>
+                    </div>
+                    <div class="steps-card">
+                        <div class="steps-title">📝 Lời giải từng bước</div>
+                        <div class="step-item" data-scene="0" data-step="1">
+                            Vì ΔABC cân tại A nên hai góc ở đáy bằng nhau: <strong><span class="angle">B</span> = <span class="angle">C</span></strong>.
+                        </div>
+                        <div class="step-item highlight" data-scene="0" data-step="2">
+                            <strong>(1)</strong> <span class="angle">B</span> = <span class="angle">C</span> =
+                            <span class="frac"><span>180° − <span class="angle">A</span></span><span>2</span></span> =
+                            <span class="frac"><span>180° − 60°</span><span>2</span></span> =
+                            <span class="ans-pill">60°</span>
+                        </div>
+                        <div class="step-item highlight" data-scene="0" data-step="3">
+                            <strong>(2)</strong> <span class="angle">A</span> = 180° − 2 · <span class="angle">B</span> = 180° − 2 · 40° = 180° − 80° =
+                            <span class="ans-pill">100°</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visual-col">
+                    <div class="svg-card">
+                        <svg viewBox="0 0 380 310" class="svg-stage">
+                            <!-- Nền tam giác -->
+                            <polygon points="190,42 58,258 322,258" fill="rgba(56, 189, 248, 0.14)" stroke="#0284c7" stroke-width="5" stroke-linejoin="round" class="draw-line"/>
+                            <!-- Cung góc A, B, C -->
+                            <path d="M 168,78 A 42,42 0 0 0 212,78" fill="rgba(245, 158, 11, 0.28)" stroke="#d97706" stroke-width="3"/>
+                            <path d="M 96,258 A 38,38 0 0 0 78,225" fill="rgba(22, 163, 74, 0.26)" stroke="#16a34a" stroke-width="3"/>
+                            <path d="M 302,225 A 38,38 0 0 0 284,258" fill="rgba(22, 163, 74, 0.26)" stroke="#16a34a" stroke-width="3"/>
+                            <!-- Kí hiệu AB = AC (gạch đôi) -->
+                            <g stroke="#7c3aed" stroke-width="4" stroke-linecap="round">
+                                <line x1="110" y1="148" x2="132" y2="161"/>
+                                <line x1="116" y1="138" x2="138" y2="151"/>
+                                <line x1="248" y1="161" x2="270" y2="148"/>
+                                <line x1="242" y1="151" x2="264" y2="138"/>
+                            </g>
+                            <!-- Điểm đỉnh -->
+                            <circle cx="190" cy="42" r="7" fill="#d97706" stroke="#fff" stroke-width="2.5"/>
+                            <circle cx="58" cy="258" r="7" fill="#16a34a" stroke="#fff" stroke-width="2.5"/>
+                            <circle cx="322" cy="258" r="7" fill="#16a34a" stroke="#fff" stroke-width="2.5"/>
+                            <!-- Nhãn đỉnh -->
+                            <text x="190" y="24" text-anchor="middle" font-size="24" font-weight="800" fill="#b45309">A</text>
+                            <text x="36" y="270" text-anchor="middle" font-size="24" font-weight="800" fill="#15803d">B</text>
+                            <text x="344" y="270" text-anchor="middle" font-size="24" font-weight="800" fill="#15803d">C</text>
+                            <!-- Nhãn số đo động -->
+                            <text id="s1-svg-a" x="190" y="106" text-anchor="middle" font-size="18" font-weight="800" fill="#b45309">60°</text>
+                            <text id="s1-svg-b" x="116" y="246" text-anchor="middle" font-size="17" font-weight="800" fill="#15803d">60°</text>
+                            <text id="s1-svg-c" x="264" y="246" text-anchor="middle" font-size="17" font-weight="800" fill="#15803d">60°</text>
+                            <text x="190" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="#475569">AB = AC (ΔABC cân tại A)</text>
+                        </svg>
+                        <div class="svg-caption" id="s1-caption">Trường hợp (1): Góc ở đỉnh 60° → hai góc ở đáy 60°</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CẢNH 2: BÀI 2 - KẾT HỢP ĐƯỜNG TRUNG TRỰC ĐỂ TÍNH GÓC -->
+            <section id="scene-1" class="scene">
+                <div class="content-col">
+                    <div class="card card-problem purple">
+                        <span class="tag-label tag-purple">Bài 2 • Trung trực &amp; Tính góc</span>
+                        <p class="problem-text">
+                            Cho <strong>ΔABC</strong> có <span class="angle">C</span> = 35°. Đường trung trực <strong>d</strong> của đoạn thẳng <strong>AC</strong> cắt cạnh <strong>BC</strong> tại <strong>D</strong>. Tính số đo <span class="angle">DAC</span> và <span class="angle">ADC</span>.
+                        </p>
+                    </div>
+                    <div class="steps-card">
+                        <div class="steps-title">📝 Lời giải từng bước</div>
+                        <div class="step-item" data-scene="1" data-step="1">
+                            Vì <strong>D</strong> nằm trên đường trung trực của <strong>AC</strong> nên <strong>DA = DC</strong>.
+                        </div>
+                        <div class="step-item" data-scene="1" data-step="2">
+                            Suy ra <strong>ΔDAC cân tại D</strong>.
+                        </div>
+                        <div class="step-item highlight" data-scene="1" data-step="3">
+                            Do đó: <strong><span class="angle">DAC</span> = <span class="angle">C</span> = <span class="ans-pill">35°</span></strong>
+                        </div>
+                        <div class="step-item highlight" data-scene="1" data-step="4">
+                            Tổng 3 góc trong ΔDAC: <span class="angle">ADC</span> = 180° − (35° + 35°) = <span class="ans-pill">110°</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visual-col">
+                    <div class="svg-card">
+                        <svg viewBox="0 0 380 310" class="svg-stage">
+                            <!-- ΔABC -->
+                            <polygon points="105,58 46,248 338,248" fill="rgba(124, 58, 237, 0.08)" stroke="#334155" stroke-width="4" stroke-linejoin="round"/>
+                            <!-- Tô nổi bật ΔDAC -->
+                            <polygon points="214,248 105,58 338,248" fill="rgba(245, 158, 11, 0.16)" stroke="none"/>
+                            <!-- Đoạn DA -->
+                            <line x1="214" y1="248" x2="105" y2="58" stroke="#7c3aed" stroke-width="4.5" stroke-linecap="round"/>
+                            <!-- Trung điểm E của AC: (221.5, 153) -->
+                            <!-- Đường trung trực d của AC (vuông góc AC tại E) -->
+                            <line x1="268" y1="96" x2="165" y2="222" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="8 6" opacity="0.6"/>
+                            <line x1="214" y1="248" x2="222" y2="153" stroke="#dc2626" stroke-width="4" stroke-dasharray="7 5"/>
+                            <!-- Ký hiệu vuông góc tại E(222,153) -->
+                            <rect x="210" y="143" width="14" height="14" transform="rotate(39 222 153)" fill="rgba(220,38,38,0.18)" stroke="#dc2626" stroke-width="2.5"/>
+                            <!-- Ký hiệu AE = EC trên AC -->
+                            <g stroke="#0284c7" stroke-width="3.5" stroke-linecap="round">
+                                <line x1="158" y1="112" x2="169" y2="98"/>
+                                <line x1="274" y1="208" x2="285" y2="194"/>
+                            </g>
+                            <!-- Ký hiệu DA = DC -->
+                            <g stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round">
+                                <line x1="152" y1="158" x2="168" y2="149"/>
+                                <line x1="156" y1="165" x2="172" y2="156"/>
+                                <line x1="272" y1="239" x2="272" y2="257"/>
+                                <line x1="280" y1="239" x2="280" y2="257"/>
+                            </g>
+                            <!-- Cung góc C = 35°, DAC = 35°, ADC = 110° -->
+                            <path d="M 304,248 A 34,34 0 0 0 311,226" fill="rgba(22,163,74,0.28)" stroke="#16a34a" stroke-width="2.5"/>
+                            <path d="M 122,87 A 34,34 0 0 0 132,80" fill="rgba(245,158,11,0.32)" stroke="#d97706" stroke-width="2.5"/>
+                            <path d="M 199,222 A 30,30 0 0 1 244,248" fill="rgba(124,58,237,0.26)" stroke="#7c3aed" stroke-width="2.5"/>
+                            <!-- Điểm -->
+                            <circle cx="105" cy="58" r="6" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+                            <circle cx="46" cy="248" r="6" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+                            <circle cx="338" cy="248" r="6" fill="#16a34a" stroke="#fff" stroke-width="2"/>
+                            <circle cx="214" cy="248" r="6.5" fill="#7c3aed" stroke="#fff" stroke-width="2"/>
+                            <circle cx="222" cy="153" r="5" fill="#dc2626"/>
+                            <!-- Nhãn -->
+                            <text x="98" y="42" text-anchor="middle" font-size="21" font-weight="800" fill="#0f172a">A</text>
+                            <text x="30" y="256" text-anchor="middle" font-size="21" font-weight="800" fill="#0f172a">B</text>
+                            <text x="355" y="256" text-anchor="middle" font-size="21" font-weight="800" fill="#15803d">C</text>
+                            <text x="214" y="276" text-anchor="middle" font-size="21" font-weight="800" fill="#6d28d9">D</text>
+                            <text x="275" y="92" font-size="18" font-weight="800" fill="#dc2626">d</text>
+                            <text x="292" y="236" font-size="15" font-weight="800" fill="#15803d">35°</text>
+                            <text x="150" y="102" font-size="15" font-weight="800" fill="#b45309">35°</text>
+                            <text x="234" y="220" font-size="15" font-weight="800" fill="#6d28d9">110°</text>
+                        </svg>
+                        <div class="svg-caption">D ∈ d (trung trực của AC) ⇒ DA = DC ⇒ ΔDAC cân tại D</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CẢNH 3: BÀI 3 - TỰ LUẬN CHỨNG MINH 2 TAM GIÁC BẰNG NHAU & TRUNG TRỰC -->
+            <section id="scene-2" class="scene">
+                <div class="content-col">
+                    <div class="card card-problem orange">
+                        <span class="tag-label tag-orange">Bài 3 • Tự luận chứng minh</span>
+                        <p class="problem-text">
+                            Cho <strong>ΔABC</strong> cân tại <strong>A</strong>, gọi <strong>M</strong> là trung điểm của cạnh <strong>BC</strong>.<br>
+                            <strong>(1)</strong> Chứng minh <strong>ΔABM = ΔACM</strong>.<br>
+                            <strong>(2)</strong> Chứng minh <strong>AM</strong> là đường trung trực của <strong>BC</strong>.
+                        </p>
+                    </div>
+                    <div class="steps-card">
+                        <div class="steps-title">📝 Lời giải từng bước</div>
+                        <div class="step-item" data-scene="2" data-step="1">
+                            <strong>(1)</strong> Xét ΔABM và ΔACM có: <strong>AB = AC</strong> (gt); <strong>AM chung</strong>; <strong>BM = CM</strong> (M là trung điểm BC).
+                        </div>
+                        <div class="step-item highlight" data-scene="2" data-step="2">
+                            ⇒ <strong>ΔABM = ΔACM</strong> <span class="ans-pill">(c.c.c)</span>
+                        </div>
+                        <div class="step-item" data-scene="2" data-step="3">
+                            <strong>(2)</strong> Suy ra <strong><span class="angle">AMB</span> = <span class="angle">AMC</span></strong> (hai góc tương ứng). Mà hai góc kề bù (tổng 180°) nên:
+                            <strong><span class="angle">AMB</span> = <span class="angle">AMC</span> = 90°</strong> ⇒ <strong>AM ⊥ BC</strong>.
+                        </div>
+                        <div class="step-item highlight" data-scene="2" data-step="4">
+                            Vì AM ⊥ BC tại trung điểm M của BC ⇒ <span class="ans-pill">AM là đường trung trực của BC</span>.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visual-col">
+                    <div class="svg-card">
+                        <svg viewBox="0 0 380 310" class="svg-stage">
+                            <!-- ΔABM & ΔACM -->
+                            <polygon points="190,40 58,255 190,255" fill="rgba(2, 132, 199, 0.14)" stroke="none"/>
+                            <polygon points="190,40 322,255 190,255" fill="rgba(245, 158, 11, 0.15)" stroke="none"/>
+                            <!-- Viền tam giác -->
+                            <polygon points="190,40 58,255 322,255" fill="none" stroke="#0284c7" stroke-width="5" stroke-linejoin="round"/>
+                            <!-- Đường AM -->
+                            <line x1="190" y1="40" x2="190" y2="255" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round"/>
+                            <!-- Góc vuông tại M -->
+                            <rect x="190" y="233" width="22" height="22" fill="rgba(220,38,38,0.2)" stroke="#dc2626" stroke-width="3"/>
+                            <!-- Kí hiệu AB = AC -->
+                            <g stroke="#7c3aed" stroke-width="4" stroke-linecap="round">
+                                <line x1="112" y1="145" x2="132" y2="157"/>
+                                <line x1="118" y1="135" x2="138" y2="147"/>
+                                <line x1="248" y1="157" x2="268" y2="145"/>
+                                <line x1="242" y1="147" x2="262" y2="135"/>
+                            </g>
+                            <!-- Kí hiệu BM = CM -->
+                            <g stroke="#16a34a" stroke-width="4" stroke-linecap="round">
+                                <line x1="124" y1="245" x2="124" y2="265"/>
+                                <line x1="256" y1="245" x2="256" y2="265"/>
+                            </g>
+                            <!-- Điểm -->
+                            <circle cx="190" cy="40" r="7" fill="#0284c7" stroke="#fff" stroke-width="2.5"/>
+                            <circle cx="58" cy="255" r="7" fill="#0284c7" stroke="#fff" stroke-width="2.5"/>
+                            <circle cx="322" cy="255" r="7" fill="#0284c7" stroke="#fff" stroke-width="2.5"/>
+                            <circle cx="190" cy="255" r="7" fill="#dc2626" stroke="#fff" stroke-width="2.5"/>
+                            <!-- Nhãn -->
+                            <text x="190" y="22" text-anchor="middle" font-size="24" font-weight="800" fill="#0369a1">A</text>
+                            <text x="36" y="266" text-anchor="middle" font-size="24" font-weight="800" fill="#0369a1">B</text>
+                            <text x="344" y="266" text-anchor="middle" font-size="24" font-weight="800" fill="#0369a1">C</text>
+                            <text x="190" y="286" text-anchor="middle" font-size="22" font-weight="800" fill="#dc2626">M</text>
+                            <text x="138" y="198" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">ΔABM</text>
+                            <text x="242" y="198" text-anchor="middle" font-size="14" font-weight="800" fill="#b45309">ΔACM</text>
+                        </svg>
+                        <div class="svg-caption">AM ⊥ BC tại trung điểm M ⇒ AM là đường trung trực của BC</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CẢNH 4: BÀI 4 - VẬN DỤNG THỰC TẾ -->
+            <section id="scene-3" class="scene">
+                <div class="content-col">
+                    <div class="card card-problem green">
+                        <span class="tag-label tag-green">Bài 4 • Vận dụng thực tế</span>
+                        <p class="problem-text">
+                            Trong công viên có 2 ghế đá <strong>A</strong> và <strong>B</strong> cách nhau <strong>10 m</strong>. Trồng cây xanh <strong>M</strong> trên lối đi thẳng <strong>d</strong> vuông góc với <strong>AB</strong> tại trung điểm <strong>I</strong> sao cho <strong>MA = MB</strong>.<br>
+                            <strong>(1)</strong> Tính <strong>IA</strong>. &nbsp;<strong>(2)</strong> Nếu <strong>MA = 13 m</strong> thì <strong>MB</strong> bằng bao nhiêu?
+                        </p>
+                    </div>
+                    <div class="steps-card">
+                        <div class="steps-title">📝 Lời giải từng bước</div>
+                        <div class="step-item highlight" data-scene="3" data-step="1">
+                            <strong>(1)</strong> Vì I là trung điểm của đoạn thẳng AB nên:<br>
+                            <strong>IA</strong> = <span class="frac"><span>AB</span><span>2</span></span> = <span class="frac"><span>10</span><span>2</span></span> = <span class="ans-pill">5 m</span>
+                        </div>
+                        <div class="step-item" data-scene="3" data-step="2">
+                            <strong>(2)</strong> Lối đi <strong>d</strong> vuông góc với AB tại trung điểm I ⇒ <strong>d là đường trung trực của AB</strong>.
+                        </div>
+                        <div class="step-item highlight" data-scene="3" data-step="3">
+                            Vì cây xanh M ∈ d nên cách đều A và B: <strong>MB = MA = <span class="ans-pill">13 m</span></strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="visual-col">
+                    <div class="svg-card">
+                        <svg viewBox="0 0 380 310" class="svg-stage">
+                            <!-- Nền cỏ công viên -->
+                            <rect x="14" y="14" width="352" height="282" rx="18" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/>
+                            <!-- Lối đi thẳng d -->
+                            <line x1="190" y1="24" x2="190" y2="286" stroke="#fed7aa" stroke-width="28"/>
+                            <line x1="190" y1="24" x2="190" y2="286" stroke="#ea580c" stroke-width="3" stroke-dasharray="8 6"/>
+                            <!-- Đoạn AB = 10 m -->
+                            <line x1="65" y1="228" x2="315" y2="228" stroke="#0284c7" stroke-width="5" stroke-linecap="round"/>
+                            <!-- Đoạn MA và MB -->
+                            <line x1="190" y1="88" x2="65" y2="228" stroke="#16a34a" stroke-width="4" stroke-dasharray="6 4"/>
+                            <line x1="190" y1="88" x2="315" y2="228" stroke="#16a34a" stroke-width="4" stroke-dasharray="6 4"/>
+                            <!-- Góc vuông tại I -->
+                            <rect x="190" y="210" width="18" height="18" fill="rgba(234,88,12,0.22)" stroke="#ea580c" stroke-width="2.5"/>
+                            <!-- Ghế đá A -->
+                            <g transform="translate(65, 228)">
+                                <rect x="-24" y="-10" width="48" height="14" rx="4" fill="#64748b" stroke="#334155" stroke-width="2"/>
+                                <rect x="-18" y="4" width="8" height="12" rx="2" fill="#475569"/>
+                                <rect x="10" y="4" width="8" height="12" rx="2" fill="#475569"/>
+                            </g>
+                            <!-- Ghế đá B -->
+                            <g transform="translate(315, 228)">
+                                <rect x="-24" y="-10" width="48" height="14" rx="4" fill="#64748b" stroke="#334155" stroke-width="2"/>
+                                <rect x="-18" y="4" width="8" height="12" rx="2" fill="#475569"/>
+                                <rect x="10" y="4" width="8" height="12" rx="2" fill="#475569"/>
+                            </g>
+                            <!-- Cây xanh M -->
+                            <g transform="translate(190, 88)">
+                                <rect x="-7" y="8" width="14" height="22" rx="3" fill="#92400e"/>
+                                <circle cx="0" cy="-6" r="24" fill="#22c55e" stroke="#15803d" stroke-width="2.5"/>
+                                <circle cx="-12" cy="0" r="14" fill="#4ade80"/>
+                                <circle cx="12" cy="2" r="13" fill="#16a34a"/>
+                            </g>
+                            <!-- Điểm I -->
+                            <circle cx="190" cy="228" r="6" fill="#ea580c" stroke="#fff" stroke-width="2"/>
+                            <!-- Nhãn -->
+                            <text x="65" y="264" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">Ghế A</text>
+                            <text x="315" y="264" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">Ghế B</text>
+                            <text x="190" y="254" text-anchor="middle" font-size="15" font-weight="800" fill="#c2410c">I</text>
+                            <text x="190" y="42" text-anchor="middle" font-size="15" font-weight="800" fill="#15803d">Cây M (Lối đi d)</text>
+                            <!-- Số đo -->
+                            <text x="128" y="218" text-anchor="middle" font-size="14" font-weight="800" fill="#c2410c">IA = 5 m</text>
+                            <text x="252" y="218" text-anchor="middle" font-size="14" font-weight="800" fill="#c2410c">IB = 5 m</text>
+                            <text x="190" y="280" text-anchor="middle" font-size="14" font-weight="800" fill="#0369a1">AB = 10 m</text>
+                            <text x="108" y="148" text-anchor="middle" font-size="15" font-weight="800" fill="#15803d">13 m</text>
+                            <text x="272" y="148" text-anchor="middle" font-size="15" font-weight="800" fill="#15803d">MB = 13 m</text>
+                        </svg>
+                        <div class="svg-caption">M ∈ lối đi d (trung trực của AB) ⇒ MB = MA = 13 m</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- QUIZ OVERLAY (TỰ ĐỘNG BẬT LÊN SAU MỖI BÀI) -->
+            <div id="quizOverlay" class="quiz-overlay">
+                <div class="quiz-modal">
+                    <div class="quiz-top">
+                        <span id="quizBadge" class="quiz-badge">⚡ Câu hỏi tương tác sau Bài 1</span>
+                        <button class="quiz-close" onclick="closeQuiz()" title="Đóng">✕</button>
+                    </div>
+                    <h3 id="quizQuestion" class="quiz-question"></h3>
+                    <div id="quizOptions" class="quiz-options"></div>
+                    <div id="quizFeedback" class="quiz-feedback"></div>
+                    <div class="quiz-actions">
+                        <button class="btn-secondary" onclick="closeQuiz()">Xem lại bài này</button>
+                        <button id="quizNextBtn" class="btn-primary" onclick="nextFromQuiz()">Tiếp tục bài sau →</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- THANH ĐIỀU KHIỂN VIDEO -->
+        <footer class="control-bar">
+            <div class="progress-track" id="progressTrack" title="Nhấn để tua bài học">
+                <div class="progress-fill" id="progressFill"></div>
+                <span class="scene-dot" style="left: 0%;"></span>
+                <span class="scene-dot" style="left: 25%;"></span>
+                <span class="scene-dot" style="left: 50%;"></span>
+                <span class="scene-dot" style="left: 75%;"></span>
+            </div>
+
+            <div class="controls-row">
+                <div class="ctrl-group">
+                    <button id="btnPrev" class="icon-btn" title="Bài trước">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                    </button>
+                    <button id="btnPlayPause" class="icon-btn play-btn" title="Phát / Tạm dừng">
+                        <svg id="iconPlay" width="22" height="22" fill="currentColor" viewBox="0 0 24 24" style="display:none;"><path d="M8 5v14l11-7z"/></svg>
+                        <svg id="iconPause" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    </button>
+                    <button id="btnNext" class="icon-btn" title="Bài tiếp theo">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                    </button>
+                    <span id="timeDisplay" class="time-display">00:00 / 00:48</span>
+                </div>
+
+                <div class="scene-tabs">
+                    <button class="scene-tab active" onclick="jumpToScene(0)">Bài 1</button>
+                    <button class="scene-tab" onclick="jumpToScene(1)">Bài 2</button>
+                    <button class="scene-tab" onclick="jumpToScene(2)">Bài 3</button>
+                    <button class="scene-tab" onclick="jumpToScene(3)">Bài 4</button>
+                </div>
+
+                <div class="ctrl-group">
+                    <button class="pill-btn btn-quiz-trigger" onclick="openQuiz(currentScene)" title="Mở câu hỏi tương tác của bài hiện tại">
+                        <span>⚡</span>
+                        <span class="pill-label">Câu hỏi nhanh</span>
+                    </button>
+                    <button id="btnSfx" class="pill-btn btn-toggle" title="Bật/Tắt hiệu ứng âm thanh">
+                        <span id="sfxIcon">🔔</span>
+                        <span class="pill-label">Âm hiệu</span>
+                    </button>
+                    <button id="btnVoice" class="pill-btn btn-toggle off" title="Bật/Tắt thuyết minh tiếng Việt">
+                        <span id="voiceIcon">🗣️</span>
+                        <span class="pill-label">Thuyết minh</span>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<script>
+    // Cấu hình 4 cảnh (mỗi cảnh 12 giây = tổng 48 giây)
+    const SCENES = [
+        {
+            badge: "Cảnh 1 / 4: Bài 1 — Tính góc tam giác cân",
+            duration: 12000,
+            script: "Bài 1: Cho tam giác ABC cân tại A. Câu 1, nếu góc A bằng 60 độ thì góc B bằng góc C bằng 180 độ trừ 60 độ chia 2, bằng 60 độ. Câu 2, nếu góc B bằng 40 độ thì góc A bằng 180 độ trừ 2 lần 40 độ, bằng 100 độ."
+        },
+        {
+            badge: "Cảnh 2 / 4: Bài 2 — Trung trực & Tính góc",
+            duration: 12000,
+            script: "Bài 2: Cho tam giác ABC có góc C bằng 35 độ. Đường trung trực của AC cắt BC tại D. Vì D nằm trên đường trung trực của AC nên DA bằng DC, suy ra tam giác DAC cân tại D. Do đó góc DAC bằng góc C bằng 35 độ, và góc ADC bằng 180 độ trừ 70 độ, bằng 110 độ."
+        },
+        {
+            badge: "Cảnh 3 / 4: Bài 3 — Tự luận chứng minh",
+            duration: 12000,
+            script: "Bài 3: Cho tam giác ABC cân tại A, M là trung điểm BC. Xét tam giác ABM và tam giác ACM có AB bằng AC, AM chung, BM bằng CM, nên hai tam giác bằng nhau theo trường hợp cạnh cạnh cạnh. Suy ra góc AMB bằng góc AMC, mà hai góc kề bù nên mỗi góc bằng 90 độ. Vậy AM là đường trung trực của BC."
+        },
+        {
+            badge: "Cảnh 4 / 4: Bài 4 — Vận dụng thực tế",
+            duration: 12000,
+            script: "Bài 4: Trong công viên có 2 ghế đá A và B cách nhau 10 mét. Trồng cây M trên lối đi thẳng d vuông góc với AB tại trung điểm I. Ta có IA bằng 10 chia 2 bằng 5 mét. Vì d là đường trung trực của AB nên điểm M cách đều A và B, do đó MB bằng MA bằng 13 mét."
+        }
+    ];
+
+    // Bộ câu hỏi tương tác sau mỗi bài
+    const QUIZZES = [
+        {
+            badge: "⚡ Câu hỏi tương tác sau Bài 1",
+            question: 'Nếu tam giác ABC cân tại A có góc ở đỉnh <span class="angle">A</span> = 80° thì góc ở đáy <span class="angle">B</span> bằng bao nhiêu?',
+            options: [
+                { text: "40°", correct: false },
+                { text: "50°", correct: true },
+                { text: "80°", correct: false },
+                { text: "100°", correct: false }
+            ],
+            explain: 'Chính xác! Vì ΔABC cân tại A nên <span class="angle">B</span> = (180° − 80°) : 2 = 100° : 2 = 50°.'
+        },
+        {
+            badge: "⚡ Câu hỏi tương tác sau Bài 2",
+            question: "Vì sao tam giác DAC lại cân tại D?",
+            options: [
+                { text: "Vì D là trung điểm của BC", correct: false },
+                { text: "Vì D nằm trên đường trung trực của AC nên DA = DC", correct: true },
+                { text: 'Vì <span class="angle">A</span> = <span class="angle">B</span>', correct: false },
+                { text: "Vì ΔABC là tam giác đều", correct: false }
+            ],
+            explain: "Đúng rồi! Mọi điểm nằm trên đường trung trực của một đoạn thẳng đều cách đều hai mút của đoạn thẳng đó (DA = DC)."
+        },
+        {
+            badge: "⚡ Câu hỏi tương tác sau Bài 3",
+            question: "Hai tam giác ABM và ACM bằng nhau theo trường hợp nào?",
+            options: [
+                { text: "g.c.g (góc - cạnh - góc)", correct: false },
+                { text: "c.g.c (cạnh - góc - cạnh)", correct: false },
+                { text: "c.c.c (cạnh - cạnh - cạnh)", correct: true },
+                { text: "Cạnh huyền - góc nhọn", correct: false }
+            ],
+            explain: "Tuyệt vời! Ta có 3 cặp cạnh tương ứng bằng nhau: AB = AC, AM chung và BM = CM nên ΔABM = ΔACM (c.c.c)."
+        },
+        {
+            badge: "⚡ Câu hỏi tương tác sau Bài 4",
+            question: "Nếu di chuyển cây M ra xa hơn trên lối đi d sao cho MA = 15 m thì khoảng cách MB là bao nhiêu?",
+            options: [
+                { text: "7,5 m", correct: false },
+                { text: "10 m", correct: false },
+                { text: "15 m", correct: true },
+                { text: "30 m", correct: false }
+            ],
+            explain: "Xuất sắc! Cây M vẫn nằm trên lối đi d (đường trung trực của AB) nên luôn cách đều hai ghế đá: MB = MA = 15 m."
+        }
+    ];
+
+    const TOTAL_DURATION = SCENES.reduce((sum, s) => sum + s.duration, 0);
+    let currentScene = 0;
+    let isPlaying = true;
+    let sfxEnabled = true;
+    let voiceEnabled = false;
+    let sceneElapsed = 0;
+    let lastTime = null;
+    let audioCtx = null;
+    let quizAutoShown = [false, false, false, false];
+
+    // Âm hiệu nhẹ nhàng bằng Web Audio API
+    function playChime(freq = 587.33, dur = 0.16) {
+        if (!sfxEnabled) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+    }
+
+    // Thuyết minh tiếng Việt bằng Web Speech API
+    function speakScene(idx) {
+        if (!voiceEnabled || !("speechSynthesis" in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(SCENES[idx].script);
+            utter.lang = "vi-VN";
+            const voices = window.speechSynthesis.getVoices();
+            const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("vi"));
+            if (viVoice) utter.voice = viVoice;
+            utter.rate = 0.98;
+            window.speechSynthesis.speak(utter);
+        } catch (e) {}
+    }
+
+    function formatTime(ms) {
+        const s = Math.floor(ms / 1000);
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    // Hiện dần các bước lời giải trong từng cảnh
+    function updateStepsAnimation(idx, t) {
+        const steps = document.querySelectorAll(`.step-item[data-scene="${idx}"]`);
+        const stepInterval = 2200;
+        steps.forEach((el, i) => {
+            el.classList.toggle("shown", t >= i * stepInterval + 350);
+        });
+
+        // Cập nhật số đo động trên hình Bài 1 khi chuyển từ ý (1) sang ý (2)
+        if (idx === 0) {
+            const isPart2 = t >= 5800;
+            document.getElementById("s1-svg-a").textContent = isPart2 ? "100°" : "60°";
+            document.getElementById("s1-svg-b").textContent = isPart2 ? "40°" : "60°";
+            document.getElementById("s1-svg-c").textContent = isPart2 ? "40°" : "60°";
+            document.getElementById("s1-caption").textContent = isPart2
+                ? "Trường hợp (2): Góc ở đáy 40° → góc ở đỉnh 100°"
+                : "Trường hợp (1): Góc ở đỉnh 60° → hai góc ở đáy 60°";
+        }
+    }
+
+    // Mở khung câu hỏi tương tác
+    function openQuiz(idx) {
+        isPlaying = false;
+        updatePlayIcon();
+        const q = QUIZZES[idx];
+        document.getElementById("quizBadge").textContent = q.badge;
+        document.getElementById("quizQuestion").innerHTML = q.question;
+        const optBox = document.getElementById("quizOptions");
+        optBox.innerHTML = "";
+        const fb = document.getElementById("quizFeedback");
+        fb.className = "quiz-feedback";
+        fb.innerHTML = "";
+
+        const nextBtn = document.getElementById("quizNextBtn");
+        nextBtn.textContent = idx < SCENES.length - 1 ? "Tiếp tục bài sau →" : "Xem lại từ đầu ↺";
+
+        q.options.forEach(opt => {
+            const btn = document.createElement("button");
+            btn.className = "quiz-opt";
+            btn.innerHTML = opt.text;
+            btn.onclick = () => {
+                optBox.querySelectorAll(".quiz-opt").forEach(b => b.classList.remove("correct", "wrong"));
+                if (opt.correct) {
+                    btn.classList.add("correct");
+                    playChime(783.99, 0.22);
+                    setTimeout(() => playChime(1046.5, 0.25), 130);
+                    fb.className = "quiz-feedback ok";
+                    fb.innerHTML = "🎉 " + q.explain;
+                } else {
+                    btn.classList.add("wrong");
+                    playChime(246.94, 0.22);
+                    fb.className = "quiz-feedback err";
+                    fb.innerHTML = "Chưa chính xác! Em hãy xem lại lời giải và chọn lại nhé.";
+                }
+            };
+            optBox.appendChild(btn);
+        });
+
+        document.getElementById("quizOverlay").classList.add("open");
+    }
+
+    function closeQuiz() {
+        document.getElementById("quizOverlay").classList.remove("open");
+    }
+
+    function nextFromQuiz() {
+        closeQuiz();
+        if (currentScene < SCENES.length - 1) {
+            showScene(currentScene + 1);
+            isPlaying = true;
+            updatePlayIcon();
+        } else {
+            quizAutoShown = [false, false, false, false];
+            showScene(0);
+            isPlaying = true;
+            updatePlayIcon();
+        }
+    }
+
+    function showScene(idx) {
+        currentScene = idx;
+        sceneElapsed = 0;
+        closeQuiz();
+        document.querySelectorAll(".scene").forEach((el, i) => {
+            el.classList.toggle("active", i === idx);
+        });
+        document.querySelectorAll(".scene-tab").forEach((tab, i) => {
+            tab.classList.toggle("active", i === idx);
+        });
+        document.getElementById("sceneBadge").textContent = SCENES[idx].badge;
+        playChime(idx % 2 === 0 ? 587.33 : 659.25, 0.16);
+        speakScene(idx);
+        updateStepsAnimation(idx, 0);
+    }
+
+    function jumpToScene(idx) {
+        showScene(Math.max(0, Math.min(SCENES.length - 1, idx)));
+    }
+
+    function updatePlayIcon() {
+        document.getElementById("iconPlay").style.display = isPlaying ? "none" : "block";
+        document.getElementById("iconPause").style.display = isPlaying ? "block" : "none";
+    }
+
+    // Vòng lặp trình phát
+    function tick(now) {
+        if (lastTime === null) lastTime = now;
+        const delta = now - lastTime;
+        lastTime = now;
+
+        if (isPlaying) {
+            sceneElapsed += delta;
+            if (sceneElapsed >= SCENES[currentScene].duration) {
+                sceneElapsed = SCENES[currentScene].duration;
+                if (!quizAutoShown[currentScene]) {
+                    quizAutoShown[currentScene] = true;
+                    openQuiz(currentScene);
+                } else if (currentScene < SCENES.length - 1) {
+                    showScene(currentScene + 1);
+                } else {
+                    isPlaying = false;
+                    updatePlayIcon();
+                }
+            }
+            updateStepsAnimation(currentScene, sceneElapsed);
+        }
+
+        const past = SCENES.slice(0, currentScene).reduce((sum, s) => sum + s.duration, 0);
+        const total = past + Math.min(sceneElapsed, SCENES[currentScene].duration);
+        document.getElementById("progressFill").style.width = `${(total / TOTAL_DURATION) * 100}%`;
+        document.getElementById("timeDisplay").textContent = `${formatTime(total)} / ${formatTime(TOTAL_DURATION)}`;
+
+        requestAnimationFrame(tick);
+    }
+
+    // Sự kiện nút bấm điều khiển
+    document.getElementById("btnPlayPause").addEventListener("click", () => {
+        if (!isPlaying && currentScene === SCENES.length - 1 && sceneElapsed >= SCENES[currentScene].duration) {
+            quizAutoShown = [false, false, false, false];
+            showScene(0);
+        }
+        isPlaying = !isPlaying;
+        updatePlayIcon();
+        playChime(isPlaying ? 523.25 : 392.0, 0.12);
+    });
+
+    document.getElementById("btnPrev").addEventListener("click", () => jumpToScene(currentScene - 1));
+    document.getElementById("btnNext").addEventListener("click", () => jumpToScene(currentScene + 1));
+
+    document.getElementById("progressTrack").addEventListener("click", (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const target = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * TOTAL_DURATION;
+        let acc = 0;
+        for (let i = 0; i < SCENES.length; i++) {
+            if (target <= acc + SCENES[i].duration) {
+                showScene(i);
+                sceneElapsed = target - acc;
+                updateStepsAnimation(i, sceneElapsed);
+                break;
+            }
+            acc += SCENES[i].duration;
+        }
+    });
+
+    document.getElementById("btnSfx").addEventListener("click", (e) => {
+        sfxEnabled = !sfxEnabled;
+        document.getElementById("sfxIcon").textContent = sfxEnabled ? "🔔" : "🔕";
+        e.currentTarget.classList.toggle("off", !sfxEnabled);
+    });
+
+    document.getElementById("btnVoice").addEventListener("click", (e) => {
+        voiceEnabled = !voiceEnabled;
+        document.getElementById("voiceIcon").textContent = voiceEnabled ? "🔊" : "🗣️";
+        e.currentTarget.classList.toggle("off", !voiceEnabled);
+        if (voiceEnabled) speakScene(currentScene);
+        else if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    });
+
+    window.onload = () => {
+        showScene(0);
+        requestAnimationFrame(tick);
+    };
+</script>
+</body>
+</html>
